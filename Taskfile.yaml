@@ -1,0 +1,28 @@
+version: '3'
+dotenv:
+  - '.env'
+
+env:
+  RUSTC_WRAPPER: sccache
+
+tasks:
+  lint:
+    summary: Run lint with clippy
+    cmds:
+      - cargo clippy -- -D clippy::pedantic -D clippy::nursery
+  test:
+    summary: Run unit test with logs
+    cmds:
+      - RUST_LOG=debug cargo test --all-features -- --test-threads=1
+  coverage:
+    summary: Run tarpaulin for code coverage and produce html output
+    cmds:
+      - cargo tarpaulin --ignore-tests --follow-exec --out Html
+  fmt:
+    summary: Run rust formatting with fmt
+    cmds:
+      - cargo fmt
+  audit:
+    summary: Run rust audit with cargo-deny
+    cmds:
+      - cargo deny check all
