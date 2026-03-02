@@ -1,6 +1,9 @@
 use std::collections::HashSet;
 
-use crate::{stats::Discrite, ComputeError, Fuel, Isotope, PhysicsError, Reaction};
+use crate::{
+    stats::{Discrite, Normal, Univariate},
+    ComputeError, Fuel, Isotope, PhysicsError, Reaction,
+};
 
 /// Calculates the mean energy of the neutron emitted during DD or DT
 /// fusion accounting for temperature of the incident ions.
@@ -143,10 +146,13 @@ pub fn get_reactions_from_fuels(fuels: &[Fuel]) -> Vec<Reaction> {
 ///
 /// # Errors
 /// Returned `ComputeError` if related to computational fault
+///
+/// # Panics
+/// - panics when generating neutron energy `mean` and `std_dev`
 pub fn get_netron_energy_distribution(
     ion_temp: f64,
     fuels: &[Fuel],
-) -> Result<Discrite, ComputeError> {
+) -> Result<Box<dyn Univariate>, ComputeError> {
     let sum_fuel_isotopes: f64 = fuels.iter().map(|f| f.atom_fraction).sum();
     if (sum_fuel_isotopes - 1.0).abs() > 1e-3_f64 {
         return Err(ComputeError::ValueError(
@@ -192,9 +198,13 @@ pub fn get_netron_energy_distribution(
                 todo!();
             }
             Some(Reaction::DD) => {
-                let strenght = 1.0;
-                // TODO: Caclucalte normal distribution for DD reaction
-                todo!();
+                let deu_deu_source = Normal {
+                    mean: deu_deu_mean.unwrap(),
+                    std_dev: deu_deu_std_dev.unwrap(),
+                    lower: None,
+                    upper: None,
+                };
+                return Ok(Box::new(deu_deu_source));
             }
             Some(Reaction::DT) | None => {
                 return Err(ComputeError::ValueError(
@@ -204,9 +214,9 @@ pub fn get_netron_energy_distribution(
         }
     }
 
-    Ok(Discrite {
+    Ok(Box::new(Discrite {
         x: vec![0.0, 1.0],
         p: vec![0.5, 0.5],
         bias: None,
-    })
+    }))
 }

@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 ndarray = "0.17.2"
+scirs2 = "0.2.0"
 statrs = "0.18.0"

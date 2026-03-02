@@ -21,6 +21,9 @@ Inspired by bigboxSWE [video](https://www.youtube.com/watch?v=nqqmwRXSvrw) about
     - Tabular dist/stat required to calculate Tritium-Tritium reaction energy distribution
 
 - [ ] As a nuclear physicist, I want to understand how to calculate discrete distribution in OpenMC
+
+- [ ] As a nuclear physicist, I want to understand how create neutron scattered spectra.
+    - We can take an inspiration from the [NeSST](https://github.com/aidancrilly/NeSST) python lib
     
 ## TODO
 ### User stories

@@ -1,5 +1,28 @@
 use statrs::distribution::Continuous;
 
+/// Samples of a distribution
+pub struct Samples {
+    pub values: Vec<f64>,
+    pub weights: Vec<f64>,
+}
+
+/// Probabililty distribution of a single random variable.
+pub trait Univariate {
+    /// Sample without bias handling.
+    fn sample_unbiased(&self, n_samples: usize, seed: Option<usize>) -> Vec<f64>;
+    /// Sample the univariate distribution.
+    fn sample(&self, n_samples: usize, seed: Option<usize>) -> Samples;
+    /// Evaluate a probability density at a provided value.
+    fn evaluate(&self, x: f64) -> f64;
+    /// Return integral of a distribution.
+    fn integral(&self) -> f64;
+}
+
+/// Distribution characterized by a probability mass function.
+///
+/// The Discrete distribution assigns probability values to discrete values of
+/// a random variable, rather than expressing the distribution as a continuous
+/// random variable.
 pub struct Discrite {
     /// Value of random variable
     pub x: Vec<f64>,
@@ -8,6 +31,26 @@ pub struct Discrite {
     /// Alternative discrete probabilities for biased sampling.
     /// Default to None for unbiased sampling.
     pub bias: Option<Vec<f64>>,
+}
+
+impl Univariate for Discrite {
+    // TODO
+    fn sample_unbiased(&self, n_samples: usize, seed: Option<usize>) -> Vec<f64> {
+        vec![1.0, 2.0]
+    }
+    fn sample(&self, n_samples: usize, seed: Option<usize>) -> Samples {
+        let values = self.sample_unbiased(n_samples, seed);
+        Samples {
+            values,
+            weights: vec![0.5, 0.5],
+        }
+    }
+    fn evaluate(&self, x: f64) -> f64 {
+        1.0
+    }
+    fn integral(&self) -> f64 {
+        1.0
+    }
 }
 
 /// Normally Distributed Sampling.
@@ -25,6 +68,37 @@ pub struct Normal {
     pub upper: Option<f64>,
 }
 
+impl Univariate for Normal {
+    // TODO
+    fn sample_unbiased(&self, n_samples: usize, seed: Option<usize>) -> Vec<f64> {
+        vec![1.0, 2.0]
+    }
+    fn sample(&self, n_samples: usize, seed: Option<usize>) -> Samples {
+        let values = self.sample_unbiased(n_samples, seed);
+        Samples {
+            values,
+            weights: vec![0.5, 0.5],
+        }
+    }
+    /// Evaluate Probabililty Density Function (PDF) at x.
+    ///
+    /// # Return
+    /// - normalized value for truncated distribution.
+    ///
+    /// # Panics
+    /// Panic if failed to build normal distribttion with `statrs` or failed to
+    /// unwrap lower and upper bounds
+    fn evaluate(&self, x: f64) -> f64 {
+        // TODO: implement truncated
+        statrs::distribution::Normal::new(self.mean, self.std_dev)
+            .unwrap()
+            .pdf(x)
+    }
+    fn integral(&self) -> f64 {
+        1.0
+    }
+}
+
 impl Normal {
     /// Determine if the normal distribution is truncated or not
     ///
@@ -36,21 +110,5 @@ impl Normal {
             return false;
         }
         self.lower.unwrap() > f64::NEG_INFINITY || self.upper.unwrap() < f64::INFINITY
-    }
-
-    /// Evaluate Probabililty Density Function (PDF) at x.
-    ///
-    /// # Return
-    /// - normalized value for truncated distribution.
-    ///
-    /// # Panics
-    /// Panic if failed to build normal distribttion with `statrs` or failed to
-    /// unwrap lower and upper bounds
-    #[must_use]
-    pub fn evaluate(&self, x: f64) -> f64 {
-        // TODO: implement truncated
-        statrs::distribution::Normal::new(self.mean, self.std_dev)
-            .unwrap()
-            .pdf(x)
     }
 }
